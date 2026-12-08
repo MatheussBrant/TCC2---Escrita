@@ -6,7 +6,7 @@ Este capítulo apresenta os procedimentos metodológicos utilizados para avaliar
 % Remissões ao Capítulo 5 escritas por extenso: trocar por \ref quando o capítulo estiver no Overleaf.
 O experimento foi conduzido no OWASP Juice Shop, a partir dos alertas identificados pela ferramenta SAST. As seções seguintes descrevem o objeto de estudo, a constituição dos casos, as condições de geração, o procedimento de execução e os critérios de avaliação e análise dos dados. O detalhamento da implementação é apresentado no Capítulo~\ref{cap:implementacao}, enquanto os resultados e sua interpretação são desenvolvidos no Capítulo 5.
 
-\section{Plano Metodológico}
+\section{Plano metodológico}
 \label{sec:met-plano}
 
 Esta pesquisa foi desenvolvida como um estudo empírico de natureza aplicada, com abordagem predominantemente quantitativa. Em relação aos objetivos, teve caráter exploratório e avaliativo, pois investigou o desempenho de diferentes estratégias de \textit{prompt} e modelos de linguagem na correção automatizada de vulnerabilidades de segurança, considerando o fluxo de execução adotado. Em relação aos procedimentos, foi conduzida como um estudo experimental sobre uma aplicação de referência, na qual um \textit{pipeline} automatizado foi executado para avaliar o desempenho das estratégias e dos modelos, com base em métricas definidas previamente. A análise quantitativa foi complementada pela discussão das dificuldades encontradas e dos limites da avaliação.
@@ -482,8 +482,8 @@ Cada tentativa de correção recebeu um identificador único, utilizado para nom
     \caption{Estrutura do identificador utilizado na nomenclatura dos artefatos gerados pelo \textit{pipeline}.}
     \label{fig:nomenclatura_artefatos}
     \includegraphics[
-        width=0.95\textwidth,
-        height=0.55\textheight,
+        width=0.65\textwidth,
+        height=0.25\textheight,
         keepaspectratio
     ]{figuras/nomenclatura.png}
 
@@ -515,46 +515,46 @@ A sequência das estratégias, a variabilidade das respostas e as diferenças de
 
 A execução sequencial constituiu uma limitação do desenho experimental. O projeto partiu da suposição de que, se uma estratégia $P_x$ produzisse uma correção aceita, uma estratégia posterior também seria capaz de corrigir o mesmo caso. Essa suposição orientou a interrupção das tentativas após o aceite, mas não foi verificada para todos os casos: as estratégias seguintes deixaram de ser executadas quando a regra de parada foi satisfeita. Assim, P2, P3 e P4 receberam apenas os casos que não encerraram a sequência anteriormente, e suas taxas foram calculadas sobre grupos diferentes. Por isso, as diferenças brutas não permitem demonstrar a superioridade de uma estratégia nem confirmar que o sucesso seria mantido nas etapas seguintes. Além disso, P3 e P4 acrescentaram diagnóstico SAST e documentação em conjunto, o que impede atribuir eventuais diferenças exclusivamente ao RAG.
 
-\section{Declaração de Uso de Inteligência Artificial}
+\section{Declaração de uso de inteligência artificial}
 \label{sec:met-ia}
 
 As ferramentas Codex e Claude Code foram utilizadas como apoio à escrita de código e de testes do \textit{pipeline}, com revisão humana do material produzido. Também apoiaram a organização e a redação do trabalho e a revisão gramatical dos textos. A revisão do código de desenvolvimento foi distinta da avaliação dos \textit{patches} gerados nas campanhas, que seguiu as verificações automatizadas e as métricas definidas neste capítulo. A responsabilidade pelas escolhas metodológicas, pelas informações apresentadas e pela versão final permanece com os autores.
 
-\section{Cronograma}
-\label{sec:met-cronograma}
+% \section{Cronograma}
+% \label{sec:met-cronograma}
 
-O planejamento da pesquisa distribuiu as atividades entre a preparação do ambiente, a execução do experimento, a análise dos dados e a redação do trabalho. A Tabela~\ref{tab:cronograma} apresenta os períodos previstos nesse planejamento. Esses períodos representam a programação das atividades, e não um registro das datas efetivas de conclusão. As datas das campanhas analisadas são informadas na Seção~\ref{sec:impl-execucao}.
+% O planejamento da pesquisa distribuiu as atividades entre a preparação do ambiente, a execução do experimento, a análise dos dados e a redação do trabalho. A Tabela~\ref{tab:cronograma} apresenta os períodos previstos nesse planejamento. Esses períodos representam a programação das atividades, e não um registro das datas efetivas de conclusão. As datas das campanhas analisadas são informadas na Seção~\ref{sec:impl-execucao}.
 
-\begin{table}[H]
-\centering
-\caption{Cronograma previsto para o desenvolvimento da pesquisa}
-\label{tab:cronograma}
-\renewcommand{\arraystretch}{1.35}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{0.30\textwidth}|}
-\hline
-\textbf{Atividade} & \textbf{Período previsto} \\
-\hline
-Preparação do ambiente experimental com o OWASP Juice Shop & Agosto de 2026 \\
-\hline
-Estudo do código-fonte e identificação das vulnerabilidades elegíveis & Agosto de 2026 \\
-\hline
-Execução inicial do SAST e catalogação das \textit{issues} & Agosto -- Setembro de 2026 \\
-\hline
-Implementação e ajustes do \textit{pipeline} automatizado & Setembro de 2026 \\
-\hline
-Implementação do RAG simplificado & Setembro de 2026 \\
-\hline
-Paralelização das chamadas à API da LLM & Setembro -- Outubro de 2026 \\
-\hline
-Definição e refinamento das estratégias de \textit{prompt} & Outubro de 2026 \\
-\hline
-Execução do \textit{pipeline} sobre as vulnerabilidades selecionadas & Outubro -- Novembro de 2026 \\
-\hline
-Coleta e consolidação das métricas experimentais & Novembro de 2026 \\
-\hline
-Análise dos resultados e discussão dos achados & Novembro -- Dezembro de 2026 \\
-\hline
-Escrita, revisão e preparação da versão final do TCC & Dezembro de 2026 \\
-\hline
-\end{tabularx}
-\end{table}
+% \begin{table}[H]
+% \centering
+% \caption{Cronograma previsto para o desenvolvimento da pesquisa}
+% \label{tab:cronograma}
+% \renewcommand{\arraystretch}{1.35}
+% \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{0.30\textwidth}|}
+% \hline
+% \textbf{Atividade} & \textbf{Período previsto} \\
+% \hline
+% Preparação do ambiente experimental com o OWASP Juice Shop & Agosto de 2026 \\
+% \hline
+% Estudo do código-fonte e identificação das vulnerabilidades elegíveis & Agosto de 2026 \\
+% \hline
+% Execução inicial do SAST e catalogação das \textit{issues} & Agosto -- Setembro de 2026 \\
+% \hline
+% Implementação e ajustes do \textit{pipeline} automatizado & Setembro de 2026 \\
+% \hline
+% Implementação do RAG simplificado & Setembro de 2026 \\
+% \hline
+% Paralelização das chamadas à API da LLM & Setembro -- Outubro de 2026 \\
+% \hline
+% Definição e refinamento das estratégias de \textit{prompt} & Outubro de 2026 \\
+% \hline
+% Execução do \textit{pipeline} sobre as vulnerabilidades selecionadas & Outubro -- Novembro de 2026 \\
+% \hline
+% Coleta e consolidação das métricas experimentais & Novembro de 2026 \\
+% \hline
+% Análise dos resultados e discussão dos achados & Novembro -- Dezembro de 2026 \\
+% \hline
+% Escrita, revisão e preparação da versão final do TCC & Dezembro de 2026 \\
+% \hline
+% \end{tabularx}
+% \end{table}

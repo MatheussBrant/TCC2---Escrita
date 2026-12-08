@@ -92,18 +92,21 @@ O \textit{scan} inicial deu origem ao catálogo de casos, que é a lista de aler
 
 O identificador de cada caso é formado pelo prefixo AMP seguido de 16 caracteres calculados a partir do \textit{hash} da regra, do arquivo e da posição do alerta. Dessa forma, dois alertas da mesma regra em linhas diferentes de um mesmo arquivo recebem identificadores distintos, e um mesmo alerta mantém sempre o mesmo identificador.
 
-No caso utilizado como exemplo, o Semgrep apontou a linha 14 do arquivo \texttt{routes/\allowbreak keyServer.\allowbreak ts} com a regra \texttt{express-res-sendfile}, do conjunto público, associada à CWE-73. A regra sinalizou uma possibilidade de \textit{path traversal}. Entretanto, a triagem classificou o caso como confirmado pela exposição de arquivos de chaves em uma rota pública, sem comprovar a exploração por travessia de diretórios. O caso recebeu o identificador \texttt{AMP95adf572d3c6677f}. O trecho apontado é apresentado a seguir.
+No caso utilizado como exemplo, o Semgrep apontou a linha 14 do arquivo \texttt{routes/\allowbreak keyServer.\allowbreak ts} com a regra \texttt{express-res-sendfile}, do conjunto público, associada à CWE-73. A regra sinalizou uma possibilidade de \textit{path traversal}. Entretanto, a triagem classificou o caso como confirmado pela exposição de arquivos de chaves em uma rota pública, sem comprovar a exploração por travessia de diretórios. O caso recebeu o identificador \texttt{AMP95adf572d3c6677f}. O trecho apontado é apresentado na Listagem~\ref{lst:trecho-alerta}.
 
-{\footnotesize
-\begin{verbatim}
+\begin{lstlisting}[
+    style=json,
+    caption={Trecho de \texttt{routes/keyServer.ts} apontado pelo Semgrep},
+    label={lst:trecho-alerta}
+]
 if (!file.includes('/')) {
   res.sendFile(path.resolve('encryptionkeys/', file))
 } else {
   res.status(403)
   next(new Error('File names cannot contain forward slashes!'))
 }
-\end{verbatim}
-}
+\end{lstlisting}
+\noindent{\footnotesize Fonte: código-fonte do OWASP Juice Shop \cite{juice_shop}.}
 
 \subsection{Testes automatizados utilizados na validação}
 \label{sec:impl-testes}
@@ -129,10 +132,13 @@ Além das restrições descritas na Seção~\ref{sec:met-prompts}, o \textit{pro
 
 No formato JSON de resposta, também descrito na Seção~\ref{sec:met-prompts}, a lista de edições permite que o \textit{pipeline} altere apenas as linhas necessárias, sem que o modelo precise reescrever o arquivo inteiro, o que seria inviável em arquivos extensos do Juice Shop. Cada \textit{prompt} é gravado em arquivo antes do envio, o que permite consultar exatamente o conteúdo recebido pelo modelo em cada tentativa.
 
-No caso utilizado como exemplo, o arquivo \texttt{routes/keyServer.ts} possui 20 linhas e foi enviado completo. Na estratégia P3, o \textit{prompt} recebeu também o bloco do alerta, reproduzido a seguir com a mensagem resumida, e o documento sobre \textit{path traversal} da base de conhecimento.
+No caso utilizado como exemplo, o arquivo \texttt{routes/keyServer.ts} possui 20 linhas e foi enviado completo. Na estratégia P3, o \textit{prompt} recebeu também o bloco do alerta, reproduzido na Listagem~\ref{lst:bloco-alerta} com a mensagem resumida, e o documento sobre \textit{path traversal} da base de conhecimento.
 
-{\footnotesize
-\begin{verbatim}
+\begin{lstlisting}[
+    style=json,
+    caption={Bloco do alerta incluído no \textit{prompt} da estratégia P3},
+    label={lst:bloco-alerta}
+]
 Alerta da ferramenta de analise estatica (Semgrep) que deve ser corrigido:
 - Arquivo: routes/keyServer.ts
 - Linha: 14
@@ -141,8 +147,8 @@ Alerta da ferramenta de analise estatica (Semgrep) que deve ser corrigido:
 - Mensagem: The application processes user-input, this is passed to res.sendFile
   which can allow an attacker to arbitrarily read files on the system through
   path traversal. (...)
-\end{verbatim}
-}
+\end{lstlisting}
+\noindent{\footnotesize Fonte: \textit{prompt} registrado pelo \textit{pipeline}, com a mensagem resumida.}
 
 \subsection{Base de conhecimento do RAG simplificado}
 \label{sec:impl-rag}
@@ -160,27 +166,32 @@ As chamadas utilizaram o recurso de saída estruturada da API, no qual o formato
 
 As chamadas foram enviadas uma de cada vez, mesmo quando havia casos sendo processados em paralelo, para respeitar os limites de requisições da API e permitir o controle preciso do consumo. Cada requisição teve tempo limite de 120 segundos. Em erros temporários de comunicação, como falhas de rede ou excesso momentâneo de requisições, a chamada foi repetida, com no máximo três envios. Nas campanhas finais, o reaproveitamento de respostas e de resultados de validação de execuções anteriores ficou desligado, de modo que cada tentativa recebeu uma resposta nova do modelo e uma validação própria.
 
-No caso utilizado como exemplo, a resposta do GPT-4.1 mini na estratégia P3 propôs a edição apresentada a seguir, reproduzida sem os campos de justificativa.
+No caso utilizado como exemplo, a resposta do GPT-4.1 mini
+na estratégia P3 propôs a edição apresentada na
+Listagem~\ref{lst:edicao-p3}, reproduzida sem os campos
+de justificativa.
 
-% Os valores de trecho_original e trecho_corrigido foram quebrados depois de cada \n para caber na página.
-% O conteúdo dos textos é o mesmo da resposta do modelo.
-{\footnotesize
-\begin{verbatim}
+\begin{lstlisting}[
+    style=json,
+    caption={Sugestão de edição gerada pelo GPT-4.1 mini na estratégia P3},
+    label={lst:edicao-p3}
+]
 {
   "edicoes": [
     {
       "arquivo": "routes/keyServer.ts",
-      "trecho_original": "    if (!file.includes('/')) {\n
-      res.sendFile(path.resolve('encryptionkeys/', file))\n
+      "trecho_original": "    if (!file.includes('/')) {\n      
+      res.sendFile(path.resolve('encryptionkeys/', file))\n    
     } else {",
-      "trecho_corrigido": "    if (!file.includes('/')) {\n
-      res.sendFile(file, { root: path.resolve('encryptionkeys/') })\n
-    } else {"
+      "trecho_corrigido": "    if (!file.includes('/')) {\n      
+      res.sendFile(file, { root: path.resolve('encryptionkeys/') })\n    } else {"
     }
   ]
 }
-\end{verbatim}
-}
+\end{lstlisting}
+\noindent{\footnotesize Fonte: resposta gerada pelo GPT-4.1 mini (OpenAI),
+na estratégia P3.}
+
 
 Na justificativa, o modelo explicou que a opção \texttt{root} da função \texttt{res.sendFile} define a pasta raiz permitida e faz com que o próprio Express recuse caminhos que saiam dela, mantendo a verificação original que rejeita nomes com barras.
 
@@ -192,10 +203,13 @@ Com o ambiente, o catálogo, os testes, as estratégias de \textit{prompt}, a ba
 \section{Estrutura do projeto}
 \label{sec:impl-estrutura}
 
-A implementação está disponível no \href{https://github.com/caiolamego/tcc2-llm-sast-juiceshop}{repositório público do projeto no GitHub}. A estrutura principal do projeto foi organizada da seguinte forma:
+A implementação está disponível no \href{https://github.com/caiolamego/tcc2-llm-sast-juiceshop}{repositório público do projeto no GitHub}. A estrutura principal do projeto é apresentada na Listagem~\ref{lst:estrutura-projeto}.
 
-{\footnotesize
-\begin{verbatim}
+\begin{lstlisting}[
+    style=json,
+    caption={Estrutura principal do repositório do \textit{pipeline}},
+    label={lst:estrutura-projeto}
+]
 tcc2-llm-sast-juiceshop/
   src/pipeline/
     etapas/
@@ -222,8 +236,8 @@ tcc2-llm-sast-juiceshop/
   painel.py
   Dockerfile
   compose.yaml
-\end{verbatim}
-}
+\end{lstlisting}
+\noindent{\footnotesize Fonte: elaboração própria.}
 
 O diretório \texttt{src/pipeline/etapas/} contém as etapas do \textit{pipeline}, numeradas na ordem do fluxo. A etapa \texttt{e01\_analise\_sast} executa o Semgrep, interpreta o relatório e compara os alertas antes e depois da correção. A \texttt{e02\_catalogo} carrega e confere o catálogo de casos. A \texttt{e03\_contexto\_rag} recupera o documento da base de conhecimento. A \texttt{e04\_prompt} monta os \textit{prompts} de cada estratégia. A \texttt{e05\_geracao\_llm} realiza a comunicação com os modelos de linguagem. A \texttt{e06\_aplicacao} gerencia as \textit{worktrees} e aplica as edições propostas. A \texttt{e07\_validacao} seleciona e executa os testes. A \texttt{e08\_registro} grava o resultado de cada tentativa, e a \texttt{e09\_metricas} calcula as métricas a partir desses registros.
 
@@ -256,10 +270,13 @@ As edições de uma mesma resposta são todas conferidas antes que qualquer arqu
 
 \textbf{Registro e restauração.} Por fim, o resultado da tentativa é acrescentado ao arquivo consolidado da execução, que reúne em uma linha por tentativa o caso, a estratégia, o modelo, os valores de R, F e M, a classificação final, os tempos, os \textit{tokens}, o custo e os caminhos de todos os arquivos produzidos. A \textit{worktree} é então restaurada e devolvida ao conjunto de cópias disponíveis. Se a correção atendeu à regra de parada, o caso é encerrado. Caso contrário, o mesmo caso é submetido à próxima estratégia.
 
-Os arquivos de cada tentativa são nomeados com o identificador descrito na Seção~\ref{sec:met-dados} e ilustrado na Figura~\ref{fig:nomenclatura_artefatos}. Durante as campanhas, quando a regra do Semgrep não informava uma categoria do OWASP, o campo correspondente desse identificador recebia o valor \texttt{SEMOWASP}, substituído na versão final dos artefatos, conforme a Seção~\ref{sec:met-dados}. O identificador da execução indica o tipo de execução, a data e a hora de início e um código aleatório que diferencia execuções iniciadas no mesmo momento. Os arquivos de uma execução ficam reunidos em uma pasta própria, com a seguinte estrutura:
+Os arquivos de cada tentativa são nomeados com o identificador descrito na Seção~\ref{sec:met-dados} e ilustrado na Figura~\ref{fig:nomenclatura_artefatos}. Durante as campanhas, quando a regra do Semgrep não informava uma categoria do OWASP, o campo correspondente desse identificador recebia o valor \texttt{SEMOWASP}, substituído na versão final dos artefatos, conforme a Seção~\ref{sec:met-dados}. O identificador da execução indica o tipo de execução, a data e a hora de início e um código aleatório que diferencia execuções iniciadas no mesmo momento. Os arquivos de uma execução ficam reunidos em uma pasta própria, com a estrutura apresentada na Listagem~\ref{lst:estrutura-execucao}.
 
-{\footnotesize
-\begin{verbatim}
+\begin{lstlisting}[
+    style=json,
+    caption={Estrutura da pasta de resultados de uma execução},
+    label={lst:estrutura-execucao}
+]
 outputs/campanha_docker/<EXECUCAO>/
   contrato_execucao.json
   sast_antes/
@@ -271,21 +288,24 @@ outputs/campanha_docker/<EXECUCAO>/
   sast_depois/
   comparacoes/
   resultados_consolidados/
-\end{verbatim}
-}
+\end{lstlisting}
+\noindent{\footnotesize Fonte: elaboração própria.}
 
 O arquivo \texttt{contrato\_\allowbreak execucao.\allowbreak json} registra as condições da execução, como os modelos e parâmetros utilizados, a versão do Juice Shop, as estratégias, a lista de casos e os \textit{hashes} do catálogo, do perfil de regras, da base de conhecimento, dos testes e do próprio código do \textit{pipeline}. As pastas \texttt{sast\_\allowbreak antes/\allowbreak } e \texttt{sast\_\allowbreak depois/\allowbreak } guardam os relatórios do Semgrep antes e depois das correções. As pastas \texttt{prompts/\allowbreak } e \texttt{respostas\_\allowbreak llm/\allowbreak } guardam o conteúdo enviado e recebido em cada tentativa. As pastas \texttt{patches/\allowbreak } e \texttt{codigos\_\allowbreak corrigidos/\allowbreak } guardam as alterações aplicadas, \texttt{testes/\allowbreak } guarda os resultados da validação funcional e \texttt{comparacoes/\allowbreak } guarda o resultado da comparação dos alertas. A pasta \texttt{resultados\_\allowbreak consolidados/\allowbreak } contém o arquivo consolidado com uma linha por tentativa. A versão final dos artefatos foi reunida na pasta \texttt{outputs/\allowbreak resultados\_\allowbreak finais/\allowbreak }, que contém uma cópia dessa estrutura para cada campanha e os mapas de correspondência citados na Seção~\ref{sec:met-dados}. As métricas calculadas a partir desses registros são gravadas em uma pasta separada, descrita na Seção~\ref{sec:impl-metricas}.
 
-No caso utilizado como exemplo, as estratégias P1 e P2 produziram correções que foram aplicadas e não quebraram os testes, mas o Semgrep continuou apontando o alerta na mesma linha. Por isso, o caso foi submetido à estratégia P3. A correção proposta pelo GPT-4.1 mini nessa estratégia foi aplicada por correspondência exata da âncora e gerou o \textit{patch} a seguir.
+No caso utilizado como exemplo, as estratégias P1 e P2 produziram correções que foram aplicadas e não quebraram os testes, mas o Semgrep continuou apontando o alerta na mesma linha. Por isso, o caso foi submetido à estratégia P3. A correção proposta pelo GPT-4.1 mini nessa estratégia foi aplicada por correspondência exata da âncora e gerou o \textit{patch} apresentado na Listagem~\ref{lst:patch-p3}.
 
-{\footnotesize
-\begin{verbatim}
+\begin{lstlisting}[
+    style=json,
+    caption={\textit{Patch} gerado a partir da proposta do GPT-4.1 mini na estratégia P3},
+    label={lst:patch-p3}
+]
      if (!file.includes('/')) {
 -      res.sendFile(path.resolve('encryptionkeys/', file))
 +      res.sendFile(file, { root: path.resolve('encryptionkeys/') })
      } else {
-\end{verbatim}
-}
+\end{lstlisting}
+\noindent{\footnotesize Fonte: \textit{patch} registrado pelo \textit{pipeline} na tentativa P3 do GPT-4.1 mini.}
 
 O código alterado foi compilado e aprovado nos testes do grupo de entrega de arquivos. Na nova análise, o alerta original deixou de ser apontado e nenhum alerta novo apareceu. Com R, F e M iguais a 1, a correção atendeu à regra de parada e o caso foi encerrado, sem a execução da estratégia P4. Esse aceite corresponde às verificações realizadas e não comprova a eliminação da exposição de chaves identificada na triagem. Os arquivos dessa tentativa receberam o identificador \texttt{AMP95adf572d3c6677f\_\allowbreak A06\_\allowbreak PATHTRAV\_\allowbreak P3\_\allowbreak AMP\_\allowbreak REAL\_\allowbreak 20261106T151004Z\_\allowbreak f49ac0d2}, que segue a estrutura apresentada na Figura~\ref{fig:nomenclatura_artefatos}.
 
@@ -301,14 +321,17 @@ A RRIS foi calculada por uma rotina própria, pois depende da aplicação conjun
 \section{Execução do \textit{pipeline}}
 \label{sec:impl-execucao}
 
-A execução do \textit{pipeline} é iniciada por um arquivo de configuração, que define a lista de casos, as estratégias de \textit{prompt}, o modelo, a quantidade de \textit{worktrees} utilizadas e o modo de execução. Com o ambiente Docker preparado, a execução de um modelo é iniciada pelo terminal com um comando como o apresentado a seguir.
+A execução do \textit{pipeline} é iniciada por um arquivo de configuração, que define a lista de casos, as estratégias de \textit{prompt}, o modelo, a quantidade de \textit{worktrees} utilizadas e o modo de execução. Com o ambiente Docker preparado, a execução de um modelo é iniciada pelo terminal com um comando como o apresentado na Listagem~\ref{lst:comando-execucao}.
 
-{\footnotesize
-\begin{verbatim}
+\begin{lstlisting}[
+    style=json,
+    caption={Comando de execução de um modelo pelo terminal},
+    label={lst:comando-execucao}
+]
 docker compose run --rm tcc .venv/bin/python executar.py \
   --config config/execucao_docker_78.yaml --modelo gpt-4.1-mini --modo real
-\end{verbatim}
-}
+\end{lstlisting}
+\noindent{\footnotesize Fonte: elaboração própria.}
 
 Foram implementados três modos de execução. O modo de verificação inicial, chamado de \textit{preflight}, confere as entradas, como o catálogo, o perfil de regras, a base de conhecimento, o \textit{baseline} dos testes e as \textit{worktrees}, repete a análise inicial do Semgrep para confirmar que ela reproduz o catálogo e monta os \textit{prompts}, sem chamar os modelos. O modo de simulação percorre todo o fluxo com respostas simuladas, sem custo com a API, e foi utilizado para testar o \textit{pipeline} durante o desenvolvimento. O modo real executa o fluxo completo com chamadas aos modelos de linguagem e foi o utilizado nas campanhas finais. As três campanhas finais, uma para cada modelo, foram concluídas em 6 de novembro de 2026. Os resultados de cada modo são gravados em pastas separadas, o que impede que dados de verificação ou de simulação sejam confundidos com os das campanhas finais.
 

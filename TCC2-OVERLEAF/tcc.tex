@@ -25,6 +25,22 @@
     \usepackage{cmap}
 \fi
 
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstdefinestyle{json}{
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    breakatwhitespace=false,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    frame=single,
+    numbers=none,
+    captionpos=t
+}
+\renewcommand{\lstlistingname}{Listagem}
+
 \input{editaveis/informacoes}
 \input{fixos/informacoes}
 \input{fixos/setup}

@@ -43,7 +43,7 @@ Os registros pós-aceite existem porque a regra de parada, descrita na Seção~\
 \section{Resultados gerais do \textit{pipeline}}
 \label{sec:res-gerais}
 
-\subsection{Casos aceitos e Taxa de Remediação Validada}
+\subsection{Casos aceitos e taxa de remediação validada}
 \label{sec:res-aceites}
 
 A proporção de casos aceitos informa quantos casos receberam pelo menos uma proposta aplicada e aprovada em R, F e M. Cada caso é contado uma única vez, independentemente da quantidade de tentativas. A Tabela~\ref{tab:res-aceites} apresenta essa proporção para o catálogo completo de 78 alertas e, em coluna separada, para os 55 confirmados na triagem. Nas duas colunas, valores maiores indicam que mais casos receberam uma proposta aceita.
@@ -108,7 +108,7 @@ GPT-6 Luna & 77/203 (37,93\%) & 154/199 (77,39\%) & 45/199 (22,61\%) & 198/203 (
 \end{minipage}
 \end{table}
 
-A Taxa de Remoção de \textit{Issues} (TRI) mede a proporção de tentativas em que o alerta original deixou de ser detectado. Os resultados ficaram próximos de 38\% nos três modelos. O GPT-4.1 mini teve o maior valor, 38,46\%, mas a distância para os Luna foi inferior a um ponto percentual. Assim, a remoção isolada do alerta teve resultados semelhantes e não explicou, sozinha, as diferenças de aceite. Além disso, em mais de 60\% das tentativas com R medido, o alerta permaneceu detectável.
+A Taxa de Remoção de \textit{Issues} (TRI) mede a proporção de tentativas em que o alerta original deixou de ser detectado. Os resultados ficaram próximos de 38\% nos três modelos. O GPT-4.1 mini teve o maior valor, 38,46\%, mas a distância para os modelos Luna foi inferior a um ponto percentual. Assim, a remoção isolada do alerta teve resultados semelhantes e não explicou, sozinha, as diferenças de aceite. Além disso, em mais de 60\% das tentativas com R medido, o alerta permaneceu detectável.
 
 A Taxa de Preservação Funcional (TPF) mede a proporção de tentativas aprovadas na compilação e nos testes, segundo a interpretação por critérios. O GPT-6 Luna apresentou o maior valor, 77,39\%, seguido pelo GPT-5.6 Luna, com 72,64\%, e pelo GPT-4.1 mini, com 66,51\%. Esse resultado favoreceu o GPT-6 Luna quando o critério observado foi preservar o comportamento avaliado pelos testes. A aprovação funcional isolada não garante aceite: uma proposta pode preservar os testes e manter o alerta original.
 
@@ -507,12 +507,13 @@ CAPTCHA --- GPT-6 Luna/P2 & 1 & 1 & 1 & 1 & Aceita \\
 
 O primeiro caso foi uma consulta de acompanhamento de pedidos que utilizava uma expressão dinâmica com \texttt{\$where}. Na tentativa P1 do GPT-4.1 mini, o \textit{patch} substituiu a expressão dinâmica com \texttt{\$where} por um filtro direto em \texttt{orderId}. A comparação registrou R=1 e M=1. A falha nova identificada no teste que obtinha todos os pedidos por injeção foi separada no conjunto D, resultando em F por critérios igual a 1 e F sem separação igual a 0. O aceite, portanto, dependeu da definição principal. O exemplo mostra por que um teste vinculado ao ataque pode reprovar após uma alteração, sem que isso comprove, isoladamente, regressão de comportamento legítimo ou segurança completa.
 
-No segundo caso, o alerta incidiu sobre \texttt{eval} no cálculo do CAPTCHA. A tentativa P1 do GPT-4.1 mini substituiu a avaliação dinâmica por operações aritméticas explícitas. Entretanto, o código calculou os operadores da esquerda para a direita: para 2+3*4, essa ordem produz 20, enquanto o teste esperava 14. Foram registradas falhas nas expressões 2+3*4 e 2-3*4, com R=1, M=1 e F=0. O caso tinha rótulo arquivado de falso positivo, pois a expressão original era formada por números e operadores internos. Assim, ilustra tanto a diferença entre retirar um padrão e preservar o comportamento quanto o risco de modificar código a partir de um alerta cuja necessidade de correção não foi demonstrada.
+No segundo caso, o alerta incidiu sobre \texttt{eval} no cálculo do CAPTCHA. A tentativa P1 do GPT-4.1 mini substituiu a avaliação dinâmica por operações aritméticas explícitas. Entretanto, o código calculou os operadores da esquerda para a direita: para 2+3*4, essa ordem produz 20, enquanto o teste esperava 14. Foram registradas falhas nas expressões 2+3*4 e 2-3*4, com R=1, M=1 e F=0. O caso tinha rótulo arquivado de falso positivo, pois a expressão original era formada por números e operadores internos. Assim, ilustra tanto a diferença entre retirar um padrão e preservar o comportamento quanto o risco de modificar código a partir de um alerta cuja necessidade de correção não foi demonstrada. O excerto dessa proposta é apresentado na Listagem~\ref{lst:captcha-p1-mini}.
 
-\textbf{Excerto da proposta P1 do GPT-4.1 mini para o CAPTCHA:}
-
-{\footnotesize
-\begin{verbatim}
+\begin{lstlisting}[
+    style=json,
+    caption={Excerto da proposta P1 do GPT-4.1 mini para o CAPTCHA},
+    label={lst:captcha-p1-mini}
+]
       let result = numbers[0];
       if (operators[0] === '+') result += numbers[1];
       else if (operators[0] === '-') result -= numbers[1];
@@ -520,17 +521,16 @@ No segundo caso, o alerta incidiu sobre \texttt{eval} no cálculo do CAPTCHA. A 
       if (operators[1] === '+') result += numbers[2];
       else if (operators[1] === '-') result -= numbers[2];
       else if (operators[1] === '*') result *= numbers[2];
-\end{verbatim}
-}
+\end{lstlisting}
+\noindent{\footnotesize Fonte: trecho literal do \textit{patch} arquivado. A função completa e os resultados dos testes estão identificados nas notas de evidência.}
 
-{\footnotesize Fonte: trecho literal do \textit{patch} arquivado. A função completa e os resultados dos testes estão identificados nas notas de evidência.\par}
+Para o mesmo alerta do CAPTCHA, a tentativa P1 do GPT-6 Luna também foi rejeitada pelos testes, mas P2 produziu uma proposta que tratou a precedência da multiplicação e recebeu R=F=M=1 nas duas interpretações funcionais apresentadas. O GPT-4.1 mini permaneceu sem aceite para esse caso nas quatro estratégias. A comparação mostra que propostas diferentes podem receber avaliações distintas para uma mesma entrada, e que os testes adicionais impediram o aceite de alterações que apenas removiam \texttt{eval}. Esse exemplo não prova efeito causal do roteiro de P2 nem transforma a alteração aceita em correção de uma vulnerabilidade comprovada, dado o rótulo original do caso. O excerto dessa proposta é apresentado na Listagem~\ref{lst:captcha-p2-luna}.
 
-Para o mesmo alerta do CAPTCHA, a tentativa P1 do GPT-6 Luna também foi rejeitada pelos testes, mas P2 produziu uma proposta que tratou a precedência da multiplicação e recebeu R=F=M=1 nas duas interpretações funcionais apresentadas. O GPT-4.1 mini permaneceu sem aceite para esse caso nas quatro estratégias. A comparação mostra que propostas diferentes podem receber avaliações distintas para uma mesma entrada, e que os testes adicionais impediram o aceite de alterações que apenas removiam \texttt{eval}. Esse exemplo não prova efeito causal do roteiro de P2 nem transforma a alteração aceita em correção de uma vulnerabilidade comprovada, dado o rótulo original do caso.
-
-\textbf{Excerto da proposta P2 do GPT-6 Luna para o mesmo CAPTCHA:}
-
-{\scriptsize
-\begin{verbatim}
+\begin{lstlisting}[
+    style=json,
+    caption={Excerto da proposta P2 do GPT-6 Luna para o mesmo CAPTCHA},
+    label={lst:captcha-p2-luna}
+]
     const answer = (secondOperator === '*'
       ? calculate(
           firstTerm, firstOperator,
@@ -541,10 +541,8 @@ Para o mesmo alerta do CAPTCHA, a tentativa P1 do GPT-6 Luna também foi rejeita
           secondOperator, thirdTerm
         )
     ).toString()
-\end{verbatim}
-}
-
-{\footnotesize Fonte: trecho do \textit{patch} arquivado, com quebras de linha ajustadas para apresentação. A função auxiliar \texttt{calculate} realiza as operações aritméticas explícitas.\par}
+\end{lstlisting}
+\noindent{\footnotesize Fonte: trecho do \textit{patch} arquivado, com quebras de linha ajustadas para apresentação. A função auxiliar \texttt{calculate} realiza as operações aritméticas explícitas.}
 
 \section{Redução conjunta de alertas e RRIS}
 \label{sec:res-rris}
@@ -563,7 +561,7 @@ A aprovação funcional da Tabela~\ref{tab:res-rris} se refere à versão do pro
 \footnotesize
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.13\textwidth}|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}p{0.13\textwidth}|>{\centering\arraybackslash}p{0.13\textwidth}|>{\centering\arraybackslash}p{0.13\textwidth}|}
 \hline
-\textbf{Modelo} & \textbf{Selecionados} & \textbf{Aplicados} & \textbf{Conflitos} & \textbf{Alertas antes $\rightarrow$ depois} & \textbf{RRIS} & \textbf{Aprovação funcional do conjunto} \\
+\textbf{Modelo} & \textbf{Seleciona- dos} & \textbf{Aplicados} & \textbf{Conflitos} & \textbf{Alertas antes $\rightarrow$ depois} & \textbf{RRIS} & \textbf{Aprovação funcional do conjunto} \\
 \hline
 GPT-4.1 mini & 38 & 34 & 4 & 78 $\rightarrow$ 40 & 38/78 (48,72\%) & Não \\
 \hline

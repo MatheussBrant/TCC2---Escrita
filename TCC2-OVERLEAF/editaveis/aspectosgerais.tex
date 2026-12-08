@@ -1,11 +1,11 @@
 %\part{Referencial Teórico}
 
-\chapter[Referencial Teórico]{Referencial Teórico}
+\chapter[Referencial teórico]{Referencial teórico}
 
 Este capítulo apresenta a fundamentação teórica da pesquisa, abordando os Modelos de Linguagem de Grande Escala (LLMs), suas limitações e aplicações no desenvolvimento de software. Também são discutidos os conceitos de vulnerabilidades de código e o uso do \textit{OWASP Top 10} como referência para avaliação de segurança. Em seguida, são apresentados os princípios da Engenharia de Prompt, com destaque para técnicas como \textit{Chain-of-Thought (CoT)} e Geração Aumentada por Recuperação (RAG), além do papel das ferramentas de Análise Estática de Segurança (SAST) no diagnóstico de falhas. Por fim, são discutidos os trabalhos relacionados que fundamentam a proposta de integração iterativa desenvolvida neste estudo.
 
 
-\section{Modelos de Linguagem de Grande Escala (LLMs)}
+\section{Modelos de linguagem de grande escala (LLMs)}
 
 O avanço dos Modelos de Linguagem de Grande Escala, do inglês \textit{Large Language Models} (LLMs), está diretamente associado à consolidação da arquitetura Transformer, proposta por \cite{vaswani_attention_2023}. Diferentemente das redes neurais recorrentes, que processam sequências de forma essencialmente ordenada e dependente de estados anteriores, o \textit{Transformer} utiliza mecanismos de autoatenção, para relacionar diferentes posições de uma sequência de entrada simultaneamente, permitindo que o modelo avalie a relevância de cada token em relação aos demais. Em tarefas envolvendo código-fonte, essa capacidade é especialmente importante, pois uma vulnerabilidade pode depender de relações entre variáveis, chamadas de função, fluxos de dados e decisões de controle distribuídas ao longo de diferentes trechos do programa.
 
@@ -34,7 +34,7 @@ Um limite importante aparece quando o modelo é utilizado em uma abordagem \text
 
 Dessa forma, a principal limitação dos LLMs em reparo de vulnerabilidades não está apenas na capacidade de gerar código, mas na ausência de garantias sobre segurança e funcionalidade quando o modelo atua isoladamente. Mesmo modelos avançados podem produzir respostas plausíveis, mas incorretas, inseguras ou incompletas. Por isso, trabalhos recentes defendem o uso de fluxos iterativos com validação externa que forneçam sinais objetivos para orientar a correção. \cite{sriram_improving_2026}, por exemplo, propõem um fluxo com RAG e realimentação por múltiplas ferramentas, incluindo compilador, CodeQL e execução simbólica, reduzindo significativamente a taxa de vulnerabilidades nos programas avaliados. Esse tipo de resultado reforça a premissa deste trabalho: LLMs podem apoiar o reparo automático de vulnerabilidades, mas tendem a ser mais confiáveis quando integrados a ferramentas de análise, enriquecimento de contexto e mecanismos iterativos de validação.
 
-\section{Engenharia de Prompt}
+\section{Engenharia de \textit{prompt}}
 
 A engenharia de prompt consiste no processo sistemático de estruturar as entradas fornecidas a um Modelo de Linguagem de Grande Escala para induzir comportamentos adequados a uma determinada tarefa. Diferentemente do ajuste fino (\textit{fine tuning}), no qual os parâmetros internos do modelo são modificados a partir de novos exemplos de treinamento, a engenharia de prompt procura explorar os conhecimentos e as capacidades já adquiridos pelo modelo durante seu pré-treinamento. Dessa forma, o modelo pode ser adaptado a diferentes atividades sem a necessidade de realizar um novo treinamento, o que reduz os custos computacionais e permite a utilização de modelos comerciais cujos parâmetros internos não estão disponíveis \cite{reynolds_prompt_2021}.
 
@@ -80,7 +80,7 @@ As respostas foram solicitadas em formato JSON, contendo as edições propostas,
 
 O enriquecimento de contexto e o raciocínio guiado apoiaram a geração das propostas, enquanto a análise estática e os testes determinaram sua avaliação e a continuidade da sequência. Cada tentativa partiu do código original, sem incorporar ao prompt as respostas ou os erros das tentativas anteriores. A iteração consistiu, portanto, na execução de estratégias sucessivas até atender à regra de parada ou esgotar P1--P4.
 
-\section{Vulnerabilidades de Software e OWASP 10}
+\section{Vulnerabilidades de software e OWASP Top 10}
 
 % ADICIONAR REFERÊNCIAS DO ZOTERO
 Uma vulnerabilidade de software pode ser compreendida como uma fraqueza presente na arquitetura, no projeto, na implementação ou na configuração de um sistema que pode ser explorada por um agente malicioso para violar alguma propriedade de segurança. A exploração dessas falhas pode comprometer a confidencialidade, a integridade ou a disponibilidade das informações e dos serviços oferecidos pelo sistema. Dependendo da vulnerabilidade, as consequências podem incluir acesso indevido a dados, execução não autorizada de código, alteração de informações e interrupção de serviços \cite{calin_software_2020}.
@@ -119,7 +119,7 @@ Por fim, a A10:2025 (Tratamento Incorreto de Condições Excepcionais) está rel
 
 Essa diversidade de vulnerabilidades possibilita analisar não apenas se a LLM remove o alerta produzido pela ferramenta SAST, mas também se ela compreende a causa da vulnerabilidade e gera uma correção que mantém a funcionalidade originalmente esperada.
 
-\section{Ferramentas de Análise Estática de Segurança (SAST)}
+\section{Ferramentas de análise estática de segurança (SAST)}
 
 O Teste Estático de Segurança de Aplicações, do inglês \textit{Static Application Security Testing} (SAST), compreende um conjunto de técnicas e ferramentas utilizadas para examinar o código-fonte de um sistema sem executar a aplicação. Seu objetivo é identificar e relatar fraquezas de implementação que possam originar vulnerabilidades, como manipulação insegura de entradas, uso inadequado de memória, chamadas perigosas de funções, configurações criptográficas frágeis e violações de práticas de programação segura. Por ter acesso direto ao código, essa abordagem também é classificada como uma forma de teste de caixa-branca \cite{noauthor_static_nodate,nist_source_code_security_analyzers_2021}.
 
@@ -148,7 +148,7 @@ No pipeline implementado, a análise inicial com Semgrep estabeleceu os alertas 
 Nota-se, portanto, que a principal contribuição do SAST para o pipeline não se limita a informar que existe um possível problema. A ferramenta fornece um diagnóstico estruturado que pode reduzir a ambiguidade da tarefa de reparo. Informações sobre a regra violada, o tipo de fraqueza, a localização e o fluxo de dados ajudam a LLM a identificar a causa da vulnerabilidade e a escolher uma correção compatível com o código analisado.
 
 
-\section{Trabalhos Relacionados}
+\section{Trabalhos relacionados}
 
 A literatura recente tem demonstrado que o uso isolado de Modelos de Linguagem de Grande Escala (abordagem \textit{single-pass}) é insuficiente para a correção confiável de vulnerabilidades de software. Estudos apontam que, sem o fornecimento de um contexto adequado, os modelos falham em compreender a causa raiz do problema de segurança e frequentemente comprometem a funcionalidade do sistema ao tentar corrigi-lo \cite{dai_rethinking_2025}.
 
