@@ -34,7 +34,7 @@ Com base nisso, esta pesquisa busca responder às seguintes questões:
 
 - Q3: O desempenho do _pipeline_ varia de acordo com o tipo de vulnerabilidade ou categoria associada ao OWASP Top 10?
 
-- Q4: Quais limitações práticas surgem ao aplicar um _pipeline_ automatizado de correção de vulnerabilidades em uma base de código real, com dependências, arquitetura própria e suíte de testes existente?
+- Q4: Quais limitações práticas surgem ao aplicar um _pipeline_ automatizado de correção de vulnerabilidades em uma aplicação completa, mantida por terceiros, com dependências, arquitetura própria e suíte de testes existente?
 
 - Q5: Como diferentes modelos de linguagem se comparam na geração de correções válidas pelo pipeline, considerando eficácia, custo e tempo de execução?
 
